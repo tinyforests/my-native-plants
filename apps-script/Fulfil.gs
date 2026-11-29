@@ -95,7 +95,20 @@ function fulfilRow_(sh, col, row, alerted) {
   // Mixed polygons come through as "12.1.1/12.3.6" (dominant first). Prefer a list curated for
   // the exact mix; otherwise fall back to the dominant community's list.
   var key = listKey_(sub.system, sub.code);
-  var list = fetchList_(key);
+  var list = null;
+
+  // Victoria: the site only resolves the broad national MVS class, but our lists are written per
+  // EVC. Look the address up against DEECA's EVC map here and prefer the EVC list when we have it.
+  if (String(sub.state).toUpperCase() === 'VIC') {
+    var evc = vicEvc_(sub.address);
+    if (evc) {
+      sub.evc = evc;
+      key = listKey_('EVC', evc.code);
+      list = fetchList_(key);
+    }
+  }
+
+  if (!list) list = fetchList_(listKey_(sub.system, sub.code));
   var parts = sub.code.split('/');
   if (!list && parts.length > 1) list = fetchList_(listKey_(sub.system, parts[0]));
 
@@ -153,6 +166,78 @@ function sentBefore_(email, vegTitle) {
   return GmailApp.search(q, 0, 1).length > 0;
 }
 
+/* ---------- Victorian EVC lookup ---------- */
+
+var EVC_WFS = 'https://opendata.maps.vic.gov.au/geoserver/wfs';
+var EVC_MOSAIC = { '921': '2', '904': '2', '1': '160' }; // same remap as evc-fetch.js
+
+/** Address -> { code, name } from DEECA's 1750 EVC layer, or null. Never throws. */
+function vicEvc_(address) {
+  try {
+    if (!address) return null;
+    var geo = Maps.newGeocoder().setRegion('au').geocode(String(address));
+    if (!geo || geo.status !== 'OK' || !geo.results.length) return null;
+    var loc = geo.results[0].geometry.location;
+    return evcAt_(loc.lat, loc.lng);
+  } catch (e) {
+    Logger.log('vicEvc_ failed for "' + address + '": ' + e);
+    return null;
+  }
+}
+
+function evcAt_(lat, lon) {
+  var b = 0.003; // ~300 m box, then point-in-polygon picks the exact one
+  var feats = wfsFeatures_([lat - b, lon - b, lat + b, lon + b]);      // lat,lon axis order
+  if (!feats.length) feats = wfsFeatures_([lon - b, lat - b, lon + b, lat + b]); // lon,lat
+  if (!feats.length) return null;
+  var hit = null;
+  for (var i = 0; i < feats.length && !hit; i++) {
+    if (featureContains_(feats[i], lon, lat)) hit = feats[i];
+  }
+  for (var k = 0; k < feats.length && !hit; k++) {   // in case coordinates come back lat,lon
+    if (featureContains_(feats[k], lat, lon)) hit = feats[k];
+  }
+  if (!hit) return null; // no exact polygon: let the MVS route / admin alert handle it
+  var p = hit.properties || {};
+  var code = String(p.evc || p.EVC || '').trim();
+  if (!code) return null;
+  code = EVC_MOSAIC[code] || code;
+  var name = String(p.x_evcname || '').split('/')[0].replace(/\s+Aggregate$/i, '').trim();
+  return { code: code, name: name, bioregion: p.bioregion || '' };
+}
+
+function wfsFeatures_(bbox) {
+  var url = EVC_WFS + '?service=WFS&version=1.1.0&request=GetFeature' +
+      '&typeName=open-data-platform:nv2005_evcbcs&srsName=EPSG:4326&outputFormat=application/json' +
+      '&bbox=' + bbox.join(',');
+  var res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+  if (res.getResponseCode() !== 200) return [];
+  var txt = res.getContentText();
+  if (/^\s*</.test(txt)) return [];
+  try { return JSON.parse(txt).features || []; } catch (e) { return []; }
+}
+
+/** GeoJSON Polygon/MultiPolygon contains (x=lon, y=lat)? Even-odd rule, holes respected. */
+function featureContains_(f, x, y) {
+  var g = f && f.geometry;
+  if (!g) return false;
+  var polys = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
+  return polys.some(function (rings) {
+    var inside = false;
+    rings.forEach(function (ring) { if (ringContains_(ring, x, y)) inside = !inside; });
+    return inside;
+  });
+}
+
+function ringContains_(ring, x, y) {
+  var c = false;
+  for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    var xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1];
+    if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) c = !c;
+  }
+  return c;
+}
+
 /* ---------- sheet helpers ---------- */
 
 function cols_(sh) {
@@ -198,6 +283,8 @@ function notifyNeedsList_(sub, key) {
   sendAsGS_(FULFIL.ADMIN, 'FMNP: list needed — ' + sub.system + ' ' + sub.code + (sub.state ? ' (' + sub.state + ')' : ''),
       'A confirmed subscriber is waiting on a planting list we don\'t have yet.\n\n' +
       'Community: ' + sub.system + ' ' + sub.code + (sub.name ? ' — ' + sub.name : '') + '\n' +
+      (sub.evc ? 'EVC:       ' + sub.evc.code + (sub.evc.name ? ' — ' + sub.evc.name : '') +
+                 (sub.evc.bioregion ? ' (' + sub.evc.bioregion + ')' : '') + '\n' : '') +
       'Address:   ' + (sub.address || '(none)') + '\n' +
       (lookup ? 'Reference: ' + lookup + '\n' : '') +
       '\nAdd lists/' + key + '.json to the repo (copy an existing list for the shape).\n' +
@@ -220,7 +307,10 @@ function notifyDraft_(sub, key, subject) {
 function composeList_(list, sub) {
   var place = shortPlace_(sub.address);
   var subject = 'Your indigenous planting list — ' + list.vegTitle + (place ? ', ' + place : '');
-  var meta = { vegTitle: list.vegTitle, vegSub: list.vegSub, intro: list.intro,
+  // Reviewed lists are generic; "{place}" in the intro becomes the subscriber's suburb.
+  var intro = String(list.intro || '');
+  intro = place ? intro.replace(/\{place\}/g, place) : intro.replace(/ (in|at|near) \{place\}/g, '').replace(/\{place\}/g, 'your area');
+  var meta = { vegTitle: list.vegTitle, vegSub: list.vegSub, intro: intro,
                address: sub.address || '' };
   return {
     subject: subject,
