@@ -1,0 +1,201 @@
+{
+  "system": "RE",
+  "code": "12.11.18",
+  "reviewed": false,
+  "reviewedBy": "",
+  "reviewedAt": "",
+  "vegTitle": "Gum-topped Box Woodland",
+  "vegSub": "Regional Ecosystem 12.11.18 · Gum-topped Box woodland with ironbarks and spotted gum on the old metamorphic hills · South-east Queensland",
+  "intro": "Before 1750 your address in {place} stood in Gum-topped Box woodland on the low hills and slopes, where ironbarks, Spotted Gum, Queensland Blue Gum and bloodwoods grew in among the box over an open, grassy floor of Kangaroo Grass, Cockatoo Grass and Blady Grass, with scattered wattles and a few small shrubs. In the gullies it thickened into Brush Box and Blue Gum forest. Much of this woodland was cleared for grazing and, later, for houses; what remains is known koala country, with Gum-topped Box and Blue Gum among their preferred food trees. The plants below are indigenous to it and grouped by the layer they fill. Plant the canopy first and keep the ground open and grassy beneath it.",
+  "sources": [
+    "Queensland Herbarium — Regional Ecosystem 12.11.18 description (apps.des.qld.gov.au/regional-ecosystems/details/?re=12.11.18)",
+    "Moreton Bay Regional Council — Species list for Regional Ecosystem 12.11.18",
+    "Drafted Dec 2026 for FMNP; ALA ground-truth not yet run — check before setting reviewed: true"
+  ],
+  "layers": [
+    {
+      "layer": "Canopy trees",
+      "note": "The framework — plant these first. Gum-topped Box and Queensland Blue Gum are preferred koala food trees.",
+      "plants": [
+        [
+          "Eucalyptus moluccana",
+          "Gum-topped Box"
+        ],
+        [
+          "Eucalyptus tereticornis",
+          "Queensland Blue Gum"
+        ],
+        [
+          "Eucalyptus siderophloia",
+          "Grey Ironbark"
+        ],
+        [
+          "Eucalyptus crebra",
+          "Narrow-leaved Ironbark"
+        ],
+        [
+          "Eucalyptus fibrosa",
+          "Broad-leaved Ironbark"
+        ],
+        [
+          "Corymbia citriodora subsp. variegata",
+          "Spotted Gum"
+        ],
+        [
+          "Corymbia intermedia",
+          "Pink Bloodwood"
+        ],
+        [
+          "Eucalyptus carnea",
+          "Broad-leaved White Mahogany"
+        ],
+        [
+          "Eucalyptus acmenoides",
+          "White Mahogany"
+        ],
+        [
+          "Eucalyptus longirostrata",
+          "Grey Gum"
+        ],
+        [
+          "Lophostemon confertus",
+          "Brush Box (gullies)"
+        ]
+      ]
+    },
+    {
+      "layer": "Small trees & tall shrubs",
+      "note": "",
+      "plants": [
+        [
+          "Acacia disparrima",
+          "Hickory Wattle"
+        ],
+        [
+          "Alphitonia excelsa",
+          "Soap Tree"
+        ],
+        [
+          "Mallotus philippensis",
+          "Red Kamala"
+        ],
+        [
+          "Acacia concurrens",
+          "Black Wattle"
+        ],
+        [
+          "Acacia leiocalyx",
+          "Early Black Wattle"
+        ],
+        [
+          "Melaleuca viminalis",
+          "Weeping Bottlebrush (damper ground)"
+        ]
+      ]
+    },
+    {
+      "layer": "Shrubs & low shrubs",
+      "note": "Few and scattered — this is open woodland.",
+      "plants": [
+        [
+          "Acacia fimbriata",
+          "Brisbane Golden Wattle"
+        ],
+        [
+          "Acacia falcata",
+          "Sickle-leaved Wattle"
+        ],
+        [
+          "Choretrum candollei",
+          "White Sour Bush"
+        ],
+        [
+          "Acrotriche aggregata",
+          "Ground Berry"
+        ]
+      ]
+    },
+    {
+      "layer": "Climbers",
+      "note": "",
+      "plants": [
+        [
+          "Hardenbergia violacea",
+          "False Sarsaparilla"
+        ],
+        [
+          "Pandorea pandorana",
+          "Wonga Vine"
+        ],
+        [
+          "Glycine tomentella",
+          "Woolly Glycine"
+        ]
+      ]
+    },
+    {
+      "layer": "Lilies, herbs & ferns",
+      "note": "",
+      "plants": [
+        [
+          "Dianella longifolia",
+          "Pale Flax Lily"
+        ],
+        [
+          "Goodenia rotundifolia",
+          "Star Goodenia"
+        ],
+        [
+          "Lomandra hystrix",
+          "Creek Mat-rush (gullies)"
+        ],
+        [
+          "Cheilanthes sieberi",
+          "Mulga Fern"
+        ],
+        [
+          "Cheilanthes tenuifolia",
+          "Rock Fern"
+        ]
+      ]
+    },
+    {
+      "layer": "Grasses & sedges",
+      "note": "The ground layer that ties it together — give it most of the open space.",
+      "plants": [
+        [
+          "Themeda triandra",
+          "Kangaroo Grass"
+        ],
+        [
+          "Alloteropsis semialata",
+          "Cockatoo Grass"
+        ],
+        [
+          "Imperata cylindrica",
+          "Blady Grass"
+        ],
+        [
+          "Cymbopogon refractus",
+          "Barbed-wire Grass"
+        ],
+        [
+          "Capillipedium spicigerum",
+          "Scented-top Grass"
+        ],
+        [
+          "Eragrostis brownii",
+          "Brown's Lovegrass"
+        ],
+        [
+          "Entolasia stricta",
+          "Wiry Panic"
+        ],
+        [
+          "Lepidosperma laterale",
+          "Variable Sword-sedge"
+        ]
+      ]
+    }
+  ]
+}

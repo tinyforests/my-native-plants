@@ -38,7 +38,7 @@ var CONFIG = {
   UNSUB_REDIRECT: 'https://findmynativeplants.com.au/unsubscribed/',
   FROM_EMAIL: 'hello@gardenerandson.com',
   FROM_NAME: 'Gardener & Son',
-  STUDIO: 'Gardener & Son · 2 Churchill Street, Mont Albert VIC 3127'
+  STUDIO: 'Gardener & Son · 140 Auburn Road, Hawthorn VIC 3122'
 };
 
 var HEADERS = ['timestamp','email','status','token','address','state','system','code','name',
@@ -164,14 +164,16 @@ function confirmPage_(token) {
 }
 
 function sendConfirmationEmail_(email, token, p) {
-  var confirmUrl = ScriptApp.getService().getUrl() + '?action=confirm&token=' + encodeURIComponent(token);
+  // Link to our own site, not the script.google.com /exec URL (which shows the owner's domain and
+  // looks like phishing). /confirm/ posts the token back here. Old /exec links still work via doGet.
+  var confirmUrl = CONFIG.SITE + '/confirm/?token=' + encodeURIComponent(token);
   // Avoid "Regional Ecosystem 12.5.3 · 12.5.3" when the name already carries the code.
   var name = String(p.name || ''), code = String(p.code || '');
   var veg = (code && name.indexOf(code) === -1) ? [name, code].filter(String).join(' · ') : (name || code);
   var subject = 'Confirm your Find My Native Plants list';
   var body =
     'Thanks for asking for the indigenous planting list' + (veg ? ' for ' + veg : '') + '.\n\n' +
-    'Please confirm this email address by clicking the link below — you will not receive anything ' +
+    'Please confirm this email address by opening the link below — you will not receive anything ' +
     'from us until you do:\n\n' + confirmUrl + '\n\n' +
     'If you did not request this, simply ignore this email and nothing further will be sent.\n\n' +
     '— ' + CONFIG.FROM_NAME + '\n' + CONFIG.STUDIO + '\n' + CONFIG.SITE + '\n';
@@ -195,7 +197,7 @@ function sendConfirmationEmail_(email, token, p) {
  * subscriber's token so every marketing email carries a working one-click unsubscribe.
  */
 function unsubscribeUrl(token) {
-  return ScriptApp.getService().getUrl() + '?action=unsubscribe&token=' + encodeURIComponent(token);
+  return CONFIG.SITE + '/unsubscribe/?token=' + encodeURIComponent(token);
 }
 
 /** Latest row for this person + community: CONFIRMED (any age) or PENDING (last 48h). */

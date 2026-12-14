@@ -17,7 +17,7 @@ A Gardener & Son project; feeds the Ecological Registry.
   findmynativeplants.com.au** — every push to `main` deploys in ~1–2 min. GitHub = live.
 - **Local working copy:** `~/Projects/my-native-plants` ONLY. Never clone into the home dir.
 - **Front end:** `index.html` + 8 state pages (`nsw/ vic/ qld/ wa/ sa/ tas/ nt/ act/`) +
-  `privacy.html`, `confirmed/`, `unsubscribed/`. Shared `app.js` (resolver engine) + `styles.css`.
+  `privacy.html`, `confirm/`, `confirmed/`, `unsubscribe/`, `unsubscribed/`. Shared `app.js` (resolver engine) + `styles.css`.
 - **Email backend:** Google Apps Script project **"findmynativeplants"** (bound to the
   subscribers Sheet). Source of truth for the code is `apps-script/` in this repo — but the
   *deployed* copy is pasted into the Apps Script editor and must be kept in sync by hand.
@@ -43,7 +43,11 @@ Flow: gate on site → POST to Apps Script (`CFG.optinEndpoint` in `app.js`) →
 + confirmation email → subscriber clicks → **CONFIRMED** → redirected to `/confirmed/`.
 Unsubscribe link in every send → **UNSUBSCRIBED** → `/unsubscribed/`.
 
-- **Endpoint:** the `/exec` URL is in `app.js` → `CFG.optinEndpoint`.
+- **Endpoint:** the `/exec` URL is in `app.js` → `CFG.optinEndpoint`, and is hard-coded in
+  `confirm/index.html` and `unsubscribe/index.html` — update all three if it ever changes.
+- **Links in emails point at our site, never at script.google.com:** `/confirm/?token=` (a button the
+  person presses → POST to the script) and `/unsubscribe/?token=` (JS → GET to the script). Older
+  emails with raw `/exec` links still work through `doGet`.
 - **Sheet:** ID is in `apps-script/Code.gs` → `CONFIG.SHEET_ID`, tab `subscribers`.
 - **Columns:** `timestamp, email, status, token, address, state, system, code, name,
   consent, consentText, source, page, confirmedAt, unsubscribedAt, sentAt`.
@@ -98,8 +102,10 @@ Built into `buildListEmail_`, so all future sends inherit it. (Registry = `~/Pro
 ## 8. Open items / roadmap
 
 - [x] **Email template:** `buildListEmail_` is now dark-text-on-light throughout.
-- [ ] **From-address:** sends come from the script owner's Google account. Set a Gmail
-      "Send mail as" Gardener & Son alias for a branded from-address.
+- [ ] **From-address:** code sends via `sendAsGS_` from hello@gardenerandson.com and refuses to send
+      without the alias — but on 14 Dec 2026 live sends still came from hello@lundbech.me, so the
+      deployed Apps Script copy was stale. After any Code.gs/Fulfil.gs change: re-paste both, then
+      Deploy → Manage deployments → edit → New version. Check one send's From header afterwards.
 - [ ] **QLD species:** bundle the REDD XLSX (CC-BY) → real QLD species lists.
 - [ ] **Per-search logging:** `CFG.logEndpoint` still blank (email capture works; search demand isn't logged).
 - [x] **Automation:** `Fulfil.gs` — reviewed lists auto-send; unreviewed draft; missing alert.

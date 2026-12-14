@@ -347,7 +347,7 @@ function buildListText_(meta, layers, token) {
            'PUT YOUR GARDEN ON THE MAP',
            'When you plant back into this community, register your garden on the Ecological Registry:',
            'https://ecologicalregistry.org/?utm_source=fmnp&utm_medium=email&utm_campaign=planting-list', '',
-           'Gardener & Son · 2 Churchill Street, Mont Albert VIC 3127 · https://findmynativeplants.com.au',
+           'Gardener & Son · 140 Auburn Road, Hawthorn VIC 3122 · https://findmynativeplants.com.au',
            'You asked us for this planting list and confirmed your email. Unsubscribe: ' + unsubscribeUrl(token));
   return out.join('\n');
 }
@@ -412,7 +412,7 @@ function buildListEmail_(meta, layers, token) {
     '</td></tr>' +
 
     '<tr><td style="padding:22px 4px;color:' + ink + ';font-size:12px;line-height:1.7;border-top:1px solid ' + brass + '">' +
-      '<strong>Gardener &amp; Son</strong><br>2 Churchill Street, Mont Albert VIC 3127<br>' +
+      '<strong>Gardener &amp; Son</strong><br>140 Auburn Road, Hawthorn VIC 3122<br>' +
       '<a href="https://findmynativeplants.com.au" style="color:' + green + '">findmynativeplants.com.au</a>' +
       '<div style="margin-top:12px;font-size:11px;color:' + muted + '">' +
         'You asked us for this planting list at findmynativeplants.com.au and confirmed your email. ' +
