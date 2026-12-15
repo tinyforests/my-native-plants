@@ -32,8 +32,12 @@
 var FULFIL = {
   LIST_BASE: 'https://findmynativeplants.com.au/lists/',
   ADMIN: 'tyson@gardenerandson.com',
-  // Shown in the Registry band of every planting-list email. Set to '' to switch the offer off.
-  REGISTRY_OFFER: 'Register your garden and we will send you six indigenous plants for it, free. One pack per registered garden.',
+  // Same offer and terms as the Find My EVC emails. Collection is from Hawthorn, so it is only shown
+  // to Victorian subscribers. Set REGISTRY_OFFER to '' to switch it off everywhere.
+  REGISTRY_OFFER: 'Register your garden and receive six free indigenous plants chosen for your garden.',
+  OFFER_TERMS: 'One bundle per household. Collect from 140 Auburn Road, Hawthorn. While stocks last.',
+  OFFER_URL: 'https://ecologicalregistry.org/gardens-that-give-back/?src=findmyevc',
+  OFFER_STATES: ['VIC'],
   AUTO_SEND_REVIEWED: true   // false = draft everything, even reviewed lists
 };
 
@@ -315,7 +319,9 @@ function composeList_(list, sub) {
   var meta = { vegTitle: list.vegTitle, vegSub: list.vegSub, intro: intro,
                address: sub.address || '',
                community: [list.system, list.code].filter(String).join(' '),
-               location: [place, sub.state].filter(String).join(', ') };
+               location: [place, sub.state].filter(String).join(', '),
+               offer: !!FULFIL.REGISTRY_OFFER &&
+                      FULFIL.OFFER_STATES.indexOf(String(sub.state || '').toUpperCase()) !== -1 };
   return {
     subject: subject,
     html: buildListEmail_(meta, list.layers, sub.token),
@@ -351,8 +357,8 @@ function buildListText_(meta, layers, token) {
            'These species belong to your ground — grown in step with your soils,',
            'climate and wildlife for countless generations. Ask your local indigenous',
            'nursery for local-provenance stock.', '',
-           (FULFIL.REGISTRY_OFFER ? 'SIX PLANTS, ON US — ' + FULFIL.REGISTRY_OFFER : 'When your garden is planted, register it:'),
-           'https://ecologicalregistry.org/?utm_source=fmnp&utm_medium=email&utm_campaign=planting-list', '',
+           (meta.offer ? 'SIX FREE PLANTS — ' + FULFIL.REGISTRY_OFFER + '\n' + FULFIL.OFFER_TERMS + '\n' + FULFIL.OFFER_URL
+                       : 'When your garden is planted, register it:\nhttps://ecologicalregistry.org/?utm_source=fmnp&utm_medium=email&utm_campaign=planting-list'), '',
            'Gardener & Son · 140 Auburn Road, Hawthorn VIC 3122',
            'findmynativeplants.com.au', '',
            'You asked us for this planting list and confirmed your email. Unsubscribe: ' + unsubscribeUrl(token));
@@ -387,8 +393,8 @@ function buildListEmail_(meta, layers, token) {
         (p[1] ? '<span style="font:13px \'IBM Plex Sans\',Arial,sans-serif;color:' + muted + ';">&nbsp; ' + esc_(p[1]) + '</span>' : '') +
         '</td></tr>';
     }).join('');
-    return '<tr><td style="padding:3px 8px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="' + card + '" style="background:' + card + ';">' +
-      '<tr><td bgcolor="' + card + '" style="padding:16px 20px;">' +
+    return '<tr><td style="padding:0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="' + card + '" style="background:' + card + ';">' +
+      '<tr><td bgcolor="' + card + '" style="padding:14px 16px;">' +
       '<div style="' + MONO + 'font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:' + green + ';padding-bottom:' + (L.note ? '2' : '6') + 'px;">' + esc_(L.layer) + '</div>' +
       (L.note ? '<div style="' + SANS + 'font-size:13px;line-height:1.5;color:' + muted + ';padding-bottom:6px;">' + esc_(L.note) + '</div>' : '') +
       '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">' + rows + '</table>' +
@@ -400,33 +406,34 @@ function buildListEmail_(meta, layers, token) {
     '<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet"></head>' +
     '<body style="margin:0;padding:0;background:' + cream + ';">' +
     '<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Your indigenous plant palette for ' + esc_(meta.vegTitle) + '.</div>' +
-    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="' + cream + '" style="background:' + cream + ';"><tr><td align="center" style="padding:32px 16px;">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="' + cream + '" style="background:' + cream + ';"><tr><td align="center" style="padding:32px 0;">' +
     '<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:' + cream + ';">' +
-    '<tr><td style="padding:0 8px 16px 8px;border-bottom:1px solid ' + green + ';">' + label('Find My Native Plants') + label('A Gardener &amp; Son Project', muted) + '</td></tr>' +
-    '<tr><td style="padding:24px 8px 6px 8px;' + SERIF + 'font-size:32px;line-height:1.2;color:' + green + ';">Your ecological garden begins here.</td></tr>' +
-    '<tr><td style="padding:18px 8px 6px 8px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">' +
+    '<tr><td style="padding:0 16px 16px 16px;border-bottom:1px solid ' + green + ';">' + label('Find My Native Plants') + label('A Gardener &amp; Son Project', muted) + '</td></tr>' +
+    '<tr><td style="padding:24px 16px 6px 16px;' + SERIF + 'font-size:32px;line-height:1.2;color:' + green + ';">Your ecological garden begins here.</td></tr>' +
+    '<tr><td style="padding:18px 16px 6px 16px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">' +
       metaRow('Vegetation', esc_(meta.vegTitle) + (meta.community ? ' &nbsp;<span style="color:' + muted + ';">(' + esc_(meta.community) + ')</span>' : '')) +
       (meta.location ? metaRow('Location', esc_(meta.location)) : '') +
     '</table></td></tr>' +
-    '<tr><td style="padding:18px 8px 0 8px;font-family:Georgia,\'Times New Roman\',serif;font-size:15px;line-height:1.6;color:' + green + ';">' + esc_(meta.intro) + '</td></tr>' +
-    '<tr><td style="padding:26px 8px 4px 8px;">' + label('Your indigenous plant palette') + '</td></tr>' +
-    '<tr><td style="padding:4px 8px 16px 8px;' + SANS + 'font-size:13px;line-height:1.5;color:' + muted + ';">Grouped by the layer each plant fills. Ask your local indigenous nursery for local-provenance stock.</td></tr>' +
+    '<tr><td style="padding:18px 16px 0 16px;font-family:Georgia,\'Times New Roman\',serif;font-size:15px;line-height:1.6;color:' + green + ';">' + esc_(meta.intro) + '</td></tr>' +
+    '<tr><td style="padding:26px 16px 4px 16px;">' + label('Your indigenous plant palette') + '</td></tr>' +
+    '<tr><td style="padding:4px 16px 16px 16px;' + SANS + 'font-size:13px;line-height:1.5;color:' + muted + ';">Grouped by the layer each plant fills. Ask your local indigenous nursery for local-provenance stock.</td></tr>' +
     cards +
-    '<tr><td style="padding:26px 8px 0 8px;font-family:Georgia,\'Times New Roman\',serif;font-size:15px;line-height:1.6;color:' + muted + ';">These species belong to your ground — grown in step with your soils, climate and wildlife for countless generations.</td></tr>' +
-    '<tr><td style="padding:34px 8px 8px 8px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="' + green + '" style="background:' + green + ';"><tr><td bgcolor="' + green + '" style="padding:34px 30px;">' +
+    '<tr><td style="padding:26px 16px 0 16px;font-family:Georgia,\'Times New Roman\',serif;font-size:15px;line-height:1.6;color:' + muted + ';">These species belong to your ground — grown in step with your soils, climate and wildlife for countless generations.</td></tr>' +
+    '<tr><td style="padding:34px 0 0 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="' + green + '" style="background:' + green + ';"><tr><td bgcolor="' + green + '" style="padding:30px 16px;">' +
       label('The Ecological Registry', sage) +
       '<div style="' + SERIF + 'font-size:26px;line-height:1.2;color:' + cream + ';padding:12px 0 10px 0;">Put your garden on the map.</div>' +
       '<div style="' + SANS + 'font-size:14px;line-height:1.6;color:' + cream + ';padding-bottom:22px;">When your indigenous garden is planted, register it. Each registered garden becomes part of a living map of restored ground across Australia — evidence that the landscape is being rebuilt, one plot at a time.</div>' +
-      (FULFIL.REGISTRY_OFFER ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 22px 0;"><tr>' +
+      (meta.offer ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 22px 0;"><tr>' +
         '<td style="border-left:3px solid ' + sage + ';padding:4px 0 4px 14px;">' +
-        '<div style="' + MONO + 'font-size:11px;letter-spacing:2px;text-transform:uppercase;color:' + sage + ';padding-bottom:4px;">Six plants, on us</div>' +
-        '<div style="' + SANS + 'font-size:15px;line-height:1.5;color:' + cream + ';">' + esc_(FULFIL.REGISTRY_OFFER) + '</div></td></tr></table>' : '') +
+        '<div style="' + MONO + 'font-size:11px;letter-spacing:2px;text-transform:uppercase;color:' + sage + ';padding-bottom:4px;">Six free plants</div>' +
+        '<div style="' + SANS + 'font-size:15px;line-height:1.5;color:' + cream + ';">' + esc_(FULFIL.REGISTRY_OFFER) + '</div>' +
+        '<div style="' + SANS + 'font-size:13px;line-height:1.5;color:' + cream + ';padding-top:6px;">' + esc_(FULFIL.OFFER_TERMS) + '</div></td></tr></table>' : '') +
       '<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="' + sage + '" style="padding:14px 30px;">' +
-      '<a href="' + registry + '" style="' + MONO + 'font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:' + green + ';text-decoration:none;display:inline-block;">' + (FULFIL.REGISTRY_OFFER ? 'Register &amp; claim your plants' : 'Register your garden') + ' &rarr;</a>' +
+      '<a href="' + (meta.offer ? FULFIL.OFFER_URL : registry) + '" style="' + MONO + 'font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:' + green + ';text-decoration:none;display:inline-block;">' + (meta.offer ? 'Register my garden' : 'Register your garden') + ' &rarr;</a>' +
       '</td></tr></table></td></tr></table></td></tr>' +
-    '<tr><td style="padding:26px 8px 4px 8px;' + MONO + 'font-size:11px;letter-spacing:1px;color:' + muted + ';">Gardener &amp; Son &nbsp;·&nbsp; 140 Auburn Road, Hawthorn VIC 3122</td></tr>' +
-    '<tr><td style="padding:0 8px;' + MONO + 'font-size:11px;letter-spacing:1px;"><a href="https://findmynativeplants.com.au" style="color:' + green + ';text-decoration:none;">findmynativeplants.com.au</a></td></tr>' +
-    '<tr><td style="padding:16px 8px 0 8px;' + MONO + 'font-size:10px;letter-spacing:0.5px;line-height:1.6;color:' + muted + ';">You asked us for this planting list and confirmed your email. ' +
+    '<tr><td style="padding:26px 16px 4px 16px;' + MONO + 'font-size:11px;letter-spacing:1px;color:' + muted + ';">Gardener &amp; Son &nbsp;·&nbsp; 140 Auburn Road, Hawthorn VIC 3122</td></tr>' +
+    '<tr><td style="padding:0 16px;' + MONO + 'font-size:11px;letter-spacing:1px;"><a href="https://findmynativeplants.com.au" style="color:' + green + ';text-decoration:none;">findmynativeplants.com.au</a></td></tr>' +
+    '<tr><td style="padding:16px 16px 0 16px;' + MONO + 'font-size:10px;letter-spacing:0.5px;line-height:1.6;color:' + muted + ';">You asked us for this planting list and confirmed your email. ' +
       '<a href="' + unsub + '" style="color:' + muted + ';">Unsubscribe</a>.</td></tr>' +
     '</table></td></tr></table></body></html>';
 }
